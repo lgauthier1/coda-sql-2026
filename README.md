@@ -48,12 +48,17 @@ place indiquée, relancer le fichier avec `\i`. La base répond OK, ou KO avec
 un indice. Les questions sont indépendantes : si l'une bloque, passez à la
 suivante.
 
-En cours, ces fichiers servent aux ateliers (deux par jour à partir de
-mardi). Chaque atelier indique ce qui est essentiel, ce qui va plus loin et
+Les requêtes montrées sur les slides sont dans [REQUETES.md](REQUETES.md),
+dans le même ordre : la question, puis la requête et le résultat attendu,
+repliés. Pour rattraper une manipulation ou réviser.
+
+En cours, ces fichiers servent aux ateliers (deux ou trois par jour à partir
+de mardi). Chaque atelier indique ce qui est essentiel, ce qui va plus loin et
 le bonus. Le reste se fait en fin de journée ou à la maison.
 
-Le projet final : https://github.com/lgauthier1/coda-sql-2026-projet
-(bouton « Use this template » pour créer votre dépôt).
+Le projet final (lancé vendredi après-midi) :
+https://github.com/lgauthier1/coda-sql-2026-projet. Le sujet et la façon
+de le rendre sont dans son README.
 
 ## Remettre la base à zéro
 
