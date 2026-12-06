@@ -52,8 +52,8 @@ En cours, ces fichiers servent aux ateliers (deux par jour à partir de
 mardi). Chaque atelier indique ce qui est essentiel, ce qui va plus loin et
 le bonus. Le reste se fait en fin de journée ou à la maison.
 
-Le projet final est décrit dans le dépôt modèle du projet (lien donné en
-cours).
+Le projet final : https://github.com/lgauthier1/coda-sql-2026-projet
+(bouton « Use this template » pour créer votre dépôt).
 
 ## Remettre la base à zéro
 
