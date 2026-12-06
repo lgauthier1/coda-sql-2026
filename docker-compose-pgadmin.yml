@@ -1,0 +1,33 @@
+# Optional pgAdmin, on top of docker-compose.yml:
+#
+#   docker compose -f docker-compose.yml -f docker-compose-pgadmin.yml up -d
+#
+# then open http://localhost:5050 (no login: desktop mode).
+# The "CODA SQL 2026" server is preconfigured; its password is: coda
+services:
+  pgadmin:
+    image: dpage/pgadmin4:9.19         # pinned: 9.19 supports PostgreSQL 14 to 18
+    container_name: coda-sql-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@example.com   # .local is rejected by pgAdmin 9.19
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_CONFIG_SERVER_MODE: "False"
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+      PGADMIN_SERVER_JSON_FILE: /pgadmin4/servers.json
+    ports:
+      - "${PGADMIN_PORT:-5050}:80"
+    volumes:
+      - pgadmin:/var/lib/pgadmin
+      - ./sql/pgadmin-servers.json:/pgadmin4/servers.json:ro
+    healthcheck:                       # ready about 15 s after start
+      test: ["CMD", "wget", "-q", "-O", "-", "http://localhost:80/misc/ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgadmin:

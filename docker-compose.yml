@@ -1,0 +1,41 @@
+# CODA - Module SQL 2026
+# PostgreSQL 18 (supported until November 2030).
+#
+#   docker compose up -d                 start
+#   docker compose exec db psql          open psql (user and database: coda)
+#   docker compose down                  stop (data is kept in the volume)
+#
+# The project name gives a distinct volume (coda-sql-2026_pgdata):
+# it never reuses the volume of the 2025 course (postgres:15).
+name: coda-sql-2026
+
+services:
+  db:
+    image: postgres:18
+    container_name: coda-sql-db
+    environment:
+      POSTGRES_DB: coda
+      POSTGRES_USER: coda
+      POSTGRES_PASSWORD: coda          # local training environment only
+      PGUSER: coda                     # lets "psql" connect without options
+      PGDATABASE: coda
+      PSQLRC: /workspace/sql/psqlrc    # shows NULL as [NULL] in psql
+    ports:
+      - "${PG_PORT:-5432}:5432"        # PG_PORT=5433 docker compose up -d if 5432 is taken
+    volumes:
+      # Since PostgreSQL 18 the image stores data in /var/lib/postgresql/18/docker:
+      # the volume is mounted on /var/lib/postgresql (not .../data as with postgres:15).
+      - pgdata:/var/lib/postgresql
+      # The course files, read-only: \i tp/J2/01-select.sql works from psql.
+      - ./:/workspace:ro
+      # Executed only on the first start, on an empty volume.
+      - ./sql/init:/docker-entrypoint-initdb.d:ro
+    working_dir: /workspace
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U coda -d coda"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:

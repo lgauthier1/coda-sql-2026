@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "CODA SQL 2026",
+      "Group": "Servers",
+      "Host": "db",
+      "Port": 5432,
+      "MaintenanceDB": "coda",
+      "Username": "coda",
+      "SSLMode": "prefer"
+    }
+  }
+}

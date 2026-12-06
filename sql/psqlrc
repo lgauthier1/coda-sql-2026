@@ -1,0 +1,5 @@
+-- psql settings for the course (loaded through the PSQLRC variable)
+\set QUIET on
+\pset null '[NULL]'
+\set PROMPT1 '%n@%/%R%x%# '
+\set QUIET off
