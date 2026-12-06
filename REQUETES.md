@@ -316,7 +316,7 @@ VALUES ('Sans', 'Email',
 
 ```
 ERROR:  null value in column "email" of relation "etudiant" violates not-null constraint
-DETAIL:  Failing row contains (29, Sans, Email, null, 2006-01-01, null, 1).
+DETAIL:  Failing row contains (23, Sans, Email, null, 2006-01-01, null, 1).
 ```
 
 </details>
@@ -337,7 +337,7 @@ VALUES (1, 1, 25, '2026-12-07');
 
 ```
 ERROR:  new row for relation "note" violates check constraint "note_valeur_check"
-DETAIL:  Failing row contains (50, 1, 1, 25.00, 2026-12-07).
+DETAIL:  Failing row contains (48, 1, 1, 25.00, 2026-12-07).
 ```
 
 </details>
@@ -794,7 +794,7 @@ RETURNING id_etudiant;
 ```
  id_etudiant 
 -------------
-          30
+          24
 (1 row)
 
 INSERT 0 1
@@ -1663,14 +1663,14 @@ WHERE id_client = 4242;
 ```
                                                 QUERY PLAN                                                 
 -----------------------------------------------------------------------------------------------------------
- Seq Scan on commande  (cost=0.00..2623.00 rows=10 width=14) (actual time=0.388..1.839 rows=15.00 loops=1)
+ Seq Scan on commande  (cost=0.00..2623.00 rows=30 width=14) (actual time=0.403..1.765 rows=15.00 loops=1)
    Filter: (id_client = 4242)
    Rows Removed by Filter: 99985
    Buffers: shared hit=1373
  Planning:
    Buffers: shared hit=9
- Planning Time: 0.028 ms
- Execution Time: 1.842 ms
+ Planning Time: 0.030 ms
+ Execution Time: 1.768 ms
 (8 rows)
 ```
 
@@ -1727,7 +1727,7 @@ WHERE statut = 'livree';
 ```
                            QUERY PLAN                           
 ----------------------------------------------------------------
- Seq Scan on commande  (cost=0.00..2623.00 rows=84947 width=25)
+ Seq Scan on commande  (cost=0.00..2623.00 rows=84927 width=25)
    Filter: (statut = 'livree'::text)
 (2 rows)
 ```
@@ -1748,9 +1748,9 @@ WHERE statut = 'annulee';
 ```
                                       QUERY PLAN                                      
 --------------------------------------------------------------------------------------
- Bitmap Heap Scan on commande  (cost=34.28..1442.74 rows=2837 width=25)
+ Bitmap Heap Scan on commande  (cost=36.39..1448.27 rows=3110 width=25)
    Recheck Cond: (statut = 'annulee'::text)
-   ->  Bitmap Index Scan on commande_statut_idx  (cost=0.00..33.57 rows=2837 width=0)
+   ->  Bitmap Index Scan on commande_statut_idx  (cost=0.00..35.62 rows=3110 width=0)
          Index Cond: (statut = 'annulee'::text)
 (4 rows)
 ```
@@ -1782,7 +1782,7 @@ WHERE date_commande >= DATE '2025-03-01'
 
                                          QUERY PLAN                                         
 --------------------------------------------------------------------------------------------
- Seq Scan on commande  (cost=0.00..2873.00 rows=4247 width=25)
+ Seq Scan on commande  (cost=0.00..2873.00 rows=4115 width=25)
    Filter: ((date_commande >= '2025-03-01'::date) AND (date_commande < '2025-04-01'::date))
 (2 rows)
 ```
