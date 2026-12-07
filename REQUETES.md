@@ -690,7 +690,247 @@ FETCH FIRST 1 ROWS WITH TIES;
 
 </details>
 
-### Slide 67 · j2_10 : les 3 meilleures notes du cours 1
+### Slide 67 · La charge de chaque cours
+
+**À vous :** titre, crédits et une colonne charge : « lourde » à partir de 6 crédits, « moyenne » à partir de 4, « légère » sinon.
+
+<details>
+<summary>La requête</summary>
+
+```sql
+SELECT titre, credits,
+  CASE
+    WHEN credits >= 6 THEN 'lourde'
+    WHEN credits >= 4 THEN 'moyenne'
+    ELSE 'légère'
+  END AS charge
+FROM ecole.cours;
+```
+
+</details>
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+              titre              | credits | charge  
+---------------------------------+---------+---------
+ Bases de données relationnelles |       6 | lourde
+ Algorithmique                   |       6 | lourde
+ Développement web               |       4 | moyenne
+ Statistiques                    |       3 | légère
+ Réseaux                         |       3 | légère
+ Python pour la data             |       4 | moyenne
+ Communication professionnelle   |       2 | légère
+ Cryptographie                   |       3 | légère
+(8 rows)
+```
+
+</details>
+
+### Slide 68 · CASE et la note absente
+
+**Prédisez :** quel résultat a l'étudiant absent dans chaque requête ?
+
+**ELSE = « validé »**
+
+```sql
+SELECT id_etudiant, valeur,
+  CASE WHEN valeur < 10
+       THEN 'non validé'
+       ELSE 'validé' END AS resultat
+FROM ecole.note WHERE id_cours = 5;
+```
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+ id_etudiant | valeur | resultat 
+-------------+--------+----------
+           3 |  15.00 | validé
+           8 | [NULL] | validé
+          14 |  10.00 | validé
+           7 |  12.00 | validé
+(4 rows)
+```
+
+</details>
+
+**ELSE = « non validé »**
+
+```sql
+SELECT id_etudiant, valeur,
+  CASE WHEN valeur >= 10
+       THEN 'validé'
+       ELSE 'non validé' END AS resultat
+FROM ecole.note WHERE id_cours = 5;
+```
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+ id_etudiant | valeur |  resultat  
+-------------+--------+------------
+           3 |  15.00 | validé
+           8 | [NULL] | non validé
+          14 |  10.00 | validé
+           7 |  12.00 | validé
+(4 rows)
+```
+
+</details>
+
+### Slide 70 · Les villes, sans doublon
+
+**À vous :** les villes où l'école a un établissement, chacune une seule fois.
+
+<details>
+<summary>La requête</summary>
+
+```sql
+SELECT DISTINCT ville
+FROM ecole.etablissement;
+```
+
+</details>
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+  ville  
+---------
+ Dijon
+ Orléans
+ Avignon
+(3 rows)
+```
+
+</details>
+
+### Slide 71 · Prévenir les étudiants : UNION
+
+**À vous :** les cours 5 et 7 changent de salle. La liste des étudiants à prévenir, chacun une seule fois, avec UNION.
+
+<details>
+<summary>La requête</summary>
+
+```sql
+SELECT id_etudiant FROM ecole.inscription
+WHERE id_cours = 5
+UNION
+SELECT id_etudiant FROM ecole.inscription
+WHERE id_cours = 7;
+```
+
+</details>
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+ id_etudiant 
+-------------
+           3
+           4
+           8
+          12
+          14
+          17
+(6 rows)
+```
+
+</details>
+
+### Slide 73 · Les étudiants des établissements de Dijon
+
+**À vous :** le nom et le prénom des étudiants d'un établissement situé à Dijon, sans écrire les numéros des établissements.
+
+<details>
+<summary>La requête</summary>
+
+```sql
+SELECT nom, prenom
+FROM ecole.etudiant
+WHERE id_etablissement IN (
+    SELECT id_etablissement
+    FROM ecole.etablissement
+    WHERE ville = 'Dijon');
+```
+
+</details>
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+   nom   | prenom 
+---------+--------
+ Martin  | Léa
+ Bernard | Hugo
+ Martin  | Lucas
+ Petit   | Chloé
+ Durand  | Nathan
+ Morel   | Alice
+ Bonnet  | Paul
+(7 rows)
+```
+
+</details>
+
+### Slide 74 · La meilleure note : LIMIT 1 ou sous-requête ?
+
+**Prédisez :** combien de lignes pour chaque requête ?
+
+**LIMIT 1**
+
+```sql
+SELECT id_etudiant, valeur
+FROM ecole.note
+WHERE id_cours = 1
+ORDER BY valeur DESC NULLS LAST
+LIMIT 1;
+```
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+ id_etudiant | valeur 
+-------------+--------
+           3 |  18.50
+(1 row)
+```
+
+</details>
+
+**= (SELECT max …)**
+
+```sql
+SELECT id_etudiant, valeur
+FROM ecole.note
+WHERE id_cours = 1
+  AND valeur = (SELECT max(valeur)
+                FROM ecole.note
+                WHERE id_cours = 1);
+```
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+ id_etudiant | valeur 
+-------------+--------
+           3 |  18.50
+           7 |  18.50
+(2 rows)
+```
+
+</details>
+
+### Slide 76 · j2_10 : les 3 meilleures notes du cours 1
 
 **À vous :** les 3 meilleures notes du cours 1, sans les absents, dans un ordre qui ne change pas d'une exécution à l'autre.
 
@@ -722,7 +962,7 @@ LIMIT 3;
 
 </details>
 
-### Slide 69 · Un CHECK et une valeur NULL
+### Slide 78 · Un CHECK et une valeur NULL
 
 **Prédisez :** lesquels des trois INSERT passent ?
 
@@ -750,7 +990,7 @@ DETAIL:  Failing row contains (5.00, 6.00).
 
 </details>
 
-### Slide 72 · Un couple unique : UNIQUE sur deux colonnes
+### Slide 81 · Un couple unique : UNIQUE sur deux colonnes
 
 ```sql
 CREATE TABLE format_test (
@@ -777,7 +1017,7 @@ DETAIL:  Key (conditionnement, volume_cl)=(pression, 25) already exists.
 
 </details>
 
-### Slide 75 · INSERT : nommer les colonnes
+### Slide 84 · INSERT : nommer les colonnes
 
 ```sql
 INSERT INTO ecole.etudiant
@@ -802,7 +1042,7 @@ INSERT 0 1
 
 </details>
 
-### Slide 76 · UPDATE : écrire le SELECT d'abord
+### Slide 85 · UPDATE : écrire le SELECT d'abord
 
 **1 · voir les lignes visées**
 
@@ -842,7 +1082,7 @@ UPDATE 2
 
 </details>
 
-### Slide 77 · DELETE et clés étrangères
+### Slide 86 · DELETE et clés étrangères
 
 **Prédisez :** laquelle des deux suppressions passe ?
 
@@ -879,7 +1119,7 @@ DETAIL:  Key (id_etudiant)=(1) is still referenced from table "inscription".
 
 </details>
 
-### Slide 80 · ROLLBACK après un TRUNCATE
+### Slide 89 · ROLLBACK après un TRUNCATE
 
 **Prédisez :** que donnent les deux count(*) ?
 
@@ -911,7 +1151,7 @@ ROLLBACK
 
 </details>
 
-### Slide 82 · Une erreur au milieu d'une transaction
+### Slide 91 · Une erreur au milieu d'une transaction
 
 **Prédisez :** Cours A existe-t-il après le COMMIT ?
 
@@ -939,7 +1179,7 @@ ROLLBACK
 
 </details>
 
-### Slide 84 · SAVEPOINT : que reste-t-il ?
+### Slide 93 · SAVEPOINT : que reste-t-il ?
 
 **Prédisez :** quels cours existent après le COMMIT ?
 
@@ -980,7 +1220,7 @@ COMMIT
 
 ## Jeudi
 
-### Slide 89 · Chaque Martin et son établissement
+### Slide 98 · Chaque Martin et son établissement
 
 **À vous :** le prénom, le nom et le nom de l'établissement de chaque étudiant qui s'appelle Martin.
 
@@ -1013,7 +1253,7 @@ WHERE e.nom = 'Martin';
 
 </details>
 
-### Slide 91 · Campus Numérique : JOIN ou LEFT JOIN ?
+### Slide 100 · Campus Numérique : JOIN ou LEFT JOIN ?
 
 **Prédisez :** combien de lignes pour chaque requête ?
 
@@ -1060,7 +1300,7 @@ WHERE et.id_etablissement = 4;
 
 </details>
 
-### Slide 92 · Inscrits à aucun cours
+### Slide 101 · Inscrits à aucun cours
 
 **À vous :** le prénom et le nom des étudiants inscrits à aucun cours.
 
@@ -1090,7 +1330,7 @@ WHERE i.id_etudiant IS NULL;
 
 </details>
 
-### Slide 93 · NOT IN ou NOT EXISTS ?
+### Slide 102 · NOT IN ou NOT EXISTS ?
 
 **Prédisez :** quel nombre pour chaque requête ?
 
@@ -1137,7 +1377,7 @@ WHERE NOT EXISTS
 
 </details>
 
-### Slide 94 · Compter les notes du cours 1
+### Slide 103 · Compter les notes du cours 1
 
 **À vous :** pour le cours 1 : le nombre de notes, le nombre de notes saisies (non NULL), le nombre d'étudiants différents.
 
@@ -1166,7 +1406,7 @@ WHERE id_cours = 1;
 
 </details>
 
-### Slide 96 · La moyenne de chaque cours
+### Slide 105 · La moyenne de chaque cours
 
 **À vous :** le titre et la moyenne de chaque cours, arrondie à 2 décimales.
 
@@ -1201,7 +1441,7 @@ GROUP BY c.id_cours, c.titre;
 
 </details>
 
-### Slide 98 · Le filtre de droite : dans ON ou dans WHERE ?
+### Slide 107 · Le filtre de droite : dans ON ou dans WHERE ?
 
 **Dans WHERE**
 
@@ -1258,7 +1498,7 @@ GROUP BY c.id_cours, c.titre;
 
 </details>
 
-### Slide 102 · j3_09 : inscrits par cours, même à 0
+### Slide 111 · j3_09 : inscrits par cours, même à 0
 
 **À vous :** le nombre d'inscrits de chaque cours, y compris les cours sans inscrit (0).
 
@@ -1295,7 +1535,7 @@ GROUP BY c.id_cours, c.titre;
 
 </details>
 
-### Slide 106 · Combien de villes pour CODA Dijon ?
+### Slide 115 · Combien de villes pour CODA Dijon ?
 
 Avant : `\i tp/J3/04-normalisation.sql`
 
@@ -1328,7 +1568,7 @@ ORDER BY etablissement;
 
 </details>
 
-### Slide 110 · La note sans inscription
+### Slide 119 · La note sans inscription
 
 **À vous :** les notes dont le couple (étudiant, cours) n'existe pas dans ecole.inscription.
 
@@ -1358,7 +1598,7 @@ WHERE NOT EXISTS (
 
 </details>
 
-### Slide 111 · Ajouter la contrainte composite
+### Slide 120 · Ajouter la contrainte composite
 
 **Prédisez :** laquelle des deux passe ?
 
@@ -1404,7 +1644,7 @@ ALTER TABLE
 
 </details>
 
-### Slide 113 · j3_20 : le cours qui ne peut pas exister
+### Slide 122 · j3_20 : le cours qui ne peut pas exister
 
 Avant : `\i tp/J3/04-normalisation.sql`
 
@@ -1436,7 +1676,7 @@ WHERE NOT EXISTS (
 
 </details>
 
-### Slide 115 · j3_16 : le prix au litre par style
+### Slide 124 · j3_16 : le prix au litre par style
 
 Avant : `\i sql/bar/reference.sql`
 
@@ -1480,7 +1720,7 @@ GROUP BY s.nom;
 
 ## Vendredi
 
-### Slide 121 · CA livré à Paris : 380 attendu
+### Slide 130 · CA livré à Paris : 380 attendu
 
 Avant : `\i sql/boutique/load-mini.sql`
 
@@ -1534,7 +1774,7 @@ WHERE c.statut = 'livree'
 
 </details>
 
-### Slide 122 · Le panier moyen d'Alice
+### Slide 131 · Le panier moyen d'Alice
 
 Avant : `\i sql/boutique/load-mini.sql`
 
@@ -1584,7 +1824,7 @@ WHERE statut = 'livree'
 
 </details>
 
-### Slide 124 · j4_05 : agréger deux fois
+### Slide 133 · j4_05 : agréger deux fois
 
 Avant : `\i sql/boutique/load-mini.sql`
 
@@ -1618,7 +1858,7 @@ FROM (SELECT c.id_commande,
 
 </details>
 
-### Slide 127 · EXPLAIN : le plan, sans exécuter
+### Slide 136 · EXPLAIN : le plan, sans exécuter
 
 Avant : `\i sql/boutique/load.sql`
 
@@ -1645,7 +1885,7 @@ WHERE id_client = 4242;
 
 </details>
 
-### Slide 128 · EXPLAIN ANALYZE exécute la requête
+### Slide 137 · EXPLAIN ANALYZE exécute la requête
 
 Avant : `\i sql/boutique/load.sql`
 
@@ -1663,20 +1903,20 @@ WHERE id_client = 4242;
 ```
                                                 QUERY PLAN                                                 
 -----------------------------------------------------------------------------------------------------------
- Seq Scan on commande  (cost=0.00..2623.00 rows=30 width=14) (actual time=0.403..1.765 rows=15.00 loops=1)
+ Seq Scan on commande  (cost=0.00..2623.00 rows=10 width=14) (actual time=0.392..1.733 rows=15.00 loops=1)
    Filter: (id_client = 4242)
    Rows Removed by Filter: 99985
    Buffers: shared hit=1373
  Planning:
    Buffers: shared hit=9
- Planning Time: 0.030 ms
- Execution Time: 1.768 ms
+ Planning Time: 0.062 ms
+ Execution Time: 1.737 ms
 (8 rows)
 ```
 
 </details>
 
-### Slide 130 · Un index sur id_client
+### Slide 139 · Un index sur id_client
 
 Avant : `\i sql/boutique/load.sql`
 
@@ -1707,7 +1947,7 @@ CREATE INDEX
 
 </details>
 
-### Slide 132 · Index ou Seq Scan ?
+### Slide 141 · Index ou Seq Scan ?
 
 Avant : `\i sql/boutique/load.sql`, puis `CREATE INDEX commande_statut_idx ON boutique.commande (statut);`
 
@@ -1727,7 +1967,7 @@ WHERE statut = 'livree';
 ```
                            QUERY PLAN                           
 ----------------------------------------------------------------
- Seq Scan on commande  (cost=0.00..2623.00 rows=84927 width=25)
+ Seq Scan on commande  (cost=0.00..2623.00 rows=84640 width=25)
    Filter: (statut = 'livree'::text)
 (2 rows)
 ```
@@ -1748,16 +1988,16 @@ WHERE statut = 'annulee';
 ```
                                       QUERY PLAN                                      
 --------------------------------------------------------------------------------------
- Bitmap Heap Scan on commande  (cost=36.39..1448.27 rows=3110 width=25)
+ Bitmap Heap Scan on commande  (cost=36.19..1447.72 rows=3083 width=25)
    Recheck Cond: (statut = 'annulee'::text)
-   ->  Bitmap Index Scan on commande_statut_idx  (cost=0.00..35.62 rows=3110 width=0)
+   ->  Bitmap Index Scan on commande_statut_idx  (cost=0.00..35.41 rows=3083 width=0)
          Index Cond: (statut = 'annulee'::text)
 (4 rows)
 ```
 
 </details>
 
-### Slide 133 · Mars 2025 : combien de lignes estimées ?
+### Slide 142 · Mars 2025 : combien de lignes estimées ?
 
 Avant : `\i sql/boutique/load.sql`
 
@@ -1782,14 +2022,14 @@ WHERE date_commande >= DATE '2025-03-01'
 
                                          QUERY PLAN                                         
 --------------------------------------------------------------------------------------------
- Seq Scan on commande  (cost=0.00..2873.00 rows=4115 width=25)
+ Seq Scan on commande  (cost=0.00..2873.00 rows=4052 width=25)
    Filter: ((date_commande >= '2025-03-01'::date) AND (date_commande < '2025-04-01'::date))
 (2 rows)
 ```
 
 </details>
 
-### Slide 138 · j4_13 : CA par ville, la version juste
+### Slide 147 · j4_13 : CA par ville, la version juste
 
 Avant : `\i sql/boutique/load.sql`
 

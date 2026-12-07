@@ -39,7 +39,7 @@ déclaré ; son mot de passe est `coda`.
 | Jour | Fichiers | Thème |
 |---|---|---|
 | Lundi | `tp/J1/` | tables, clés, contraintes, premiers `SELECT` |
-| Mardi | `tp/J2/` | filtres, `NULL`, tri, `CREATE TABLE`, modifications, transactions |
+| Mardi | `tp/J2/` | filtres, `NULL`, tri, `CASE`, `UNION`, sous-requêtes, `CREATE TABLE`, modifications, transactions |
 | Jeudi | `tp/J3/` | jointures, agrégats, atelier bar, normalisation, `ALTER TABLE` |
 | Vendredi | `tp/J4/` | analyse de données, `EXPLAIN`, index, statistiques |
 

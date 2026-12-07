@@ -4,6 +4,7 @@
 -- Lancer : \i tp/J2/02-null.sql
 -- psql affiche NULL sous la forme [NULL] (réglage du cours).
 -- =====================================================================
+\ir ../../sql/reset-ecole.sql
 
 -- Observez d'abord : combien de lignes renvoie chaque requête ?
 SELECT count(*) AS egal_null     FROM ecole.etudiant WHERE telephone = NULL;
@@ -15,19 +16,22 @@ SELECT NULL = NULL AS null_egal_null;
 -- à vous :
 
 
--- j2_05 · Nom et prénom des étudiants dont le téléphone est inconnu.
+-- j2_05 · Les SMS de rappel des examens partent demain. Qui ne les
+--         recevra pas, faute de téléphone connu ? nom, prénom.
 -- Colonnes attendues : nom, prenom
 SELECT tp.verifier('j2_05', $$
     -- votre requête ici
 $$);
 
--- j2_06 · Les notes non saisies (étudiant absent) : id_etudiant, id_cours.
+-- j2_06 · Avant le jury, chaque note manquante doit être expliquée par
+--         le professeur. Lesquelles ? id_etudiant, id_cours.
 -- Colonnes attendues : id_etudiant, id_cours
 SELECT tp.verifier('j2_06', $$
     -- votre requête ici
 $$);
 
--- j2_07 · Les notes qui ne valident pas le cours : la règle de l'école dit
+-- j2_07 · Le jury prépare les rattrapages : les notes qui ne valident pas
+--         le cours. La règle de l'école dit
 --         « un cours est validé avec une note d'au moins 10 ; un absent
 --         ne valide pas ». Affichez id_etudiant, id_cours, valeur.
 --         Comparez avec  WHERE NOT (valeur >= 10).
@@ -36,9 +40,9 @@ SELECT tp.verifier('j2_07', $$
     -- votre requête ici
 $$);
 
--- j2_08 · Pour les étudiants de l'établissement 2 : nom, prénom et
---         téléphone, remplacé par 'non renseigné' s'il est inconnu
---         (colonne nommée telephone).
+-- j2_08 · La direction d'Orléans (établissement 2) imprime une liste
+--         d'appel : nom, prénom et téléphone, avec 'non renseigné' à la
+--         place d'un téléphone inconnu (colonne nommée telephone).
 -- Colonnes attendues : nom, prenom, telephone
 SELECT tp.verifier('j2_08', $$
     -- votre requête ici

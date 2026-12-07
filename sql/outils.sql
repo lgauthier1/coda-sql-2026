@@ -112,6 +112,10 @@ BEGIN
         IF SQLERRM = '__accepte__' THEN
             RETURN code_exo || ' : KO - accepté alors qu''il devrait être refusé';
         END IF;
+        -- A missing table or column is not a refusal by a constraint
+        IF SQLSTATE IN ('42P01', '42703') THEN
+            RETURN code_exo || ' : à faire - ' || SQLERRM;
+        END IF;
         RETURN code_exo || ' : OK (refusé : ' || SQLERRM || ')';
     END;
 END $f$;

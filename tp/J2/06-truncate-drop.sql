@@ -4,6 +4,7 @@
 -- Lancer : \i tp/J2/06-truncate-drop.sql
 -- Tout se passe dans le schéma bac_a_sable : on peut tout casser.
 -- =====================================================================
+\ir ../../sql/maj-outils.sql
 SET client_min_messages = warning;
 DROP SCHEMA IF EXISTS bac_a_sable CASCADE;
 CREATE SCHEMA bac_a_sable;
