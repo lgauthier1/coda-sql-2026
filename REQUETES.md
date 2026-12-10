@@ -990,7 +990,7 @@ DETAIL:  Failing row contains (5.00, 6.00).
 
 </details>
 
-### Slide 81 · Un couple unique : UNIQUE sur deux colonnes
+### Slide 82 · Un couple unique : UNIQUE sur deux colonnes
 
 ```sql
 CREATE TABLE format_test (
@@ -1017,7 +1017,7 @@ DETAIL:  Key (conditionnement, volume_cl)=(pression, 25) already exists.
 
 </details>
 
-### Slide 84 · INSERT : nommer les colonnes
+### Slide 86 · INSERT : nommer les colonnes
 
 ```sql
 INSERT INTO ecole.etudiant
@@ -1042,7 +1042,7 @@ INSERT 0 1
 
 </details>
 
-### Slide 85 · UPDATE : écrire le SELECT d'abord
+### Slide 87 · UPDATE : écrire le SELECT d'abord
 
 **1 · voir les lignes visées**
 
@@ -1082,7 +1082,7 @@ UPDATE 2
 
 </details>
 
-### Slide 86 · DELETE et clés étrangères
+### Slide 88 · DELETE et clés étrangères
 
 **Prédisez :** laquelle des deux suppressions passe ?
 
@@ -1119,7 +1119,7 @@ DETAIL:  Key (id_etudiant)=(1) is still referenced from table "inscription".
 
 </details>
 
-### Slide 89 · ROLLBACK après un TRUNCATE
+### Slide 91 · ROLLBACK après un TRUNCATE
 
 **Prédisez :** que donnent les deux count(*) ?
 
@@ -1151,7 +1151,7 @@ ROLLBACK
 
 </details>
 
-### Slide 91 · Une erreur au milieu d'une transaction
+### Slide 93 · Une erreur au milieu d'une transaction
 
 **Prédisez :** Cours A existe-t-il après le COMMIT ?
 
@@ -1179,7 +1179,7 @@ ROLLBACK
 
 </details>
 
-### Slide 93 · SAVEPOINT : que reste-t-il ?
+### Slide 95 · SAVEPOINT : que reste-t-il ?
 
 **Prédisez :** quels cours existent après le COMMIT ?
 
@@ -1220,7 +1220,221 @@ COMMIT
 
 ## Jeudi
 
-### Slide 98 · Chaque Martin et son établissement
+### Slide 101 · Un CHECK ou deux ?
+
+**Prédisez :** l'INSERT d'un happy hour à 3 € sur un prix inconnu passe-t-il ?
+
+**Un CHECK**
+
+```sql
+CREATE TABLE hh_un (
+  prix    numeric,
+  prix_hh numeric,
+  CHECK (prix_hh < prix)
+);
+INSERT INTO hh_un
+  VALUES (NULL, 3.00);
+```
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+CREATE TABLE
+INSERT 0 1
+```
+
+</details>
+
+**Deux CHECK**
+
+```sql
+CREATE TABLE hh_deux (
+  prix    numeric,
+  prix_hh numeric,
+  CHECK (prix_hh < prix),
+  CHECK (prix_hh IS NULL
+         OR prix IS NOT NULL)
+);
+INSERT INTO hh_deux
+  VALUES (NULL, 3.00);
+```
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+CREATE TABLE
+ERROR:  new row for relation "hh_deux" violates check constraint "hh_deux_check1"
+DETAIL:  Failing row contains (null, 3.00).
+```
+
+</details>
+
+### Slide 104 · INNER JOIN : seulement les couples
+
+Avant : `\i sql/asso/schema.sql`
+
+**À vous :** les cartes de membre : chaque étudiant qui a un club, avec le nom du club.
+
+<details>
+<summary>La requête</summary>
+
+```sql
+SELECT e.prenom, c.nom AS club
+FROM asso.etudiant e
+INNER JOIN asso.club c
+  ON c.id_club = e.id_club;
+```
+
+</details>
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+ prenom |  club   
+--------+---------
+ Léa    | Échecs
+ Hugo   | Échecs
+ Inès   | Théâtre
+(3 rows)
+```
+
+</details>
+
+### Slide 105 · LEFT JOIN : toute la table de gauche
+
+Avant : `\i sql/asso/schema.sql`
+
+**À vous :** le mail à tous les étudiants, avec leur club s'ils en ont un.
+
+<details>
+<summary>La requête</summary>
+
+```sql
+SELECT e.prenom, c.nom AS club
+FROM asso.etudiant e
+LEFT JOIN asso.club c
+  ON c.id_club = e.id_club;
+```
+
+</details>
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+ prenom |  club   
+--------+---------
+ Léa    | Échecs
+ Hugo   | Échecs
+ Inès   | Théâtre
+ Tom    | [NULL]
+(4 rows)
+```
+
+</details>
+
+### Slide 106 · RIGHT JOIN : toute la table de droite
+
+Avant : `\i sql/asso/schema.sql`
+
+**À vous :** le forum des associations : tous les clubs, même sans membre, en partant de asso.etudiant.
+
+<details>
+<summary>La requête</summary>
+
+```sql
+SELECT e.prenom, c.nom AS club
+FROM asso.etudiant e
+RIGHT JOIN asso.club c
+  ON c.id_club = e.id_club;
+```
+
+</details>
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+ prenom |   club   
+--------+----------
+ Léa    | Échecs
+ Hugo   | Échecs
+ Inès   | Théâtre
+ [NULL] | Escalade
+(4 rows)
+```
+
+</details>
+
+### Slide 107 · FULL JOIN : tout le monde
+
+Avant : `\i sql/asso/schema.sql`
+
+**À vous :** le bilan de fin d'année : les étudiants sans club et les clubs sans membre, d'un coup.
+
+<details>
+<summary>La requête</summary>
+
+```sql
+SELECT e.prenom, c.nom AS club
+FROM asso.etudiant e
+FULL JOIN asso.club c
+  ON c.id_club = e.id_club;
+```
+
+</details>
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+ prenom |   club   
+--------+----------
+ Léa    | Échecs
+ Hugo   | Échecs
+ Inès   | Théâtre
+ Tom    | [NULL]
+ [NULL] | Escalade
+(5 rows)
+```
+
+</details>
+
+### Slide 109 · Le club qui n'a aucun membre
+
+Avant : `\i sql/asso/schema.sql`
+
+**À vous :** le club qui risque de fermer, faute de membre.
+
+<details>
+<summary>La requête</summary>
+
+```sql
+SELECT c.nom AS club
+FROM asso.club c
+LEFT JOIN asso.etudiant e
+  ON e.id_club = c.id_club
+WHERE e.id_etudiant IS NULL;
+```
+
+</details>
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+   club   
+----------
+ Escalade
+(1 row)
+```
+
+</details>
+
+### Slide 111 · Chaque Martin et son établissement
 
 **À vous :** le prénom, le nom et le nom de l'établissement de chaque étudiant qui s'appelle Martin.
 
@@ -1253,7 +1467,7 @@ WHERE e.nom = 'Martin';
 
 </details>
 
-### Slide 100 · Campus Numérique : JOIN ou LEFT JOIN ?
+### Slide 113 · Campus Numérique : JOIN ou LEFT JOIN ?
 
 **Prédisez :** combien de lignes pour chaque requête ?
 
@@ -1300,7 +1514,7 @@ WHERE et.id_etablissement = 4;
 
 </details>
 
-### Slide 101 · Inscrits à aucun cours
+### Slide 114 · Inscrits à aucun cours
 
 **À vous :** le prénom et le nom des étudiants inscrits à aucun cours.
 
@@ -1330,7 +1544,7 @@ WHERE i.id_etudiant IS NULL;
 
 </details>
 
-### Slide 102 · NOT IN ou NOT EXISTS ?
+### Slide 115 · NOT IN ou NOT EXISTS ?
 
 **Prédisez :** quel nombre pour chaque requête ?
 
@@ -1377,7 +1591,7 @@ WHERE NOT EXISTS
 
 </details>
 
-### Slide 103 · Compter les notes du cours 1
+### Slide 116 · Compter les notes du cours 1
 
 **À vous :** pour le cours 1 : le nombre de notes, le nombre de notes saisies (non NULL), le nombre d'étudiants différents.
 
@@ -1406,7 +1620,38 @@ WHERE id_cours = 1;
 
 </details>
 
-### Slide 105 · La moyenne de chaque cours
+### Slide 117 · Combien de cours par catégorie ?
+
+**À vous :** le nombre de cours de chaque catégorie.
+
+<details>
+<summary>La requête</summary>
+
+```sql
+SELECT categorie, COUNT(*) AS nb_cours
+FROM ecole.cours
+GROUP BY categorie
+ORDER BY categorie;
+```
+
+</details>
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+   categorie   | nb_cours 
+---------------+----------
+ Communication |        1
+ Données       |        2
+ Informatique  |        3
+ Mathématiques |        2
+(4 rows)
+```
+
+</details>
+
+### Slide 119 · La moyenne de chaque cours
 
 **À vous :** le titre et la moyenne de chaque cours, arrondie à 2 décimales.
 
@@ -1441,7 +1686,186 @@ GROUP BY c.id_cours, c.titre;
 
 </details>
 
-### Slide 107 · Le filtre de droite : dans ON ou dans WHERE ?
+### Slide 120 · Grouper sur deux colonnes
+
+**Prédisez :** pour les cours 1 et 6 (catégorie Données) : combien d'inscrits de chaque établissement ?
+
+```sql
+SELECT i.id_cours, et.nom AS etablissement,
+       COUNT(*) AS nb_inscrits
+FROM ecole.inscription i
+JOIN ecole.etudiant e
+  ON e.id_etudiant = i.id_etudiant
+JOIN ecole.etablissement et
+  ON et.id_etablissement = e.id_etablissement
+WHERE i.id_cours IN (1, 6)
+GROUP BY i.id_cours, et.nom
+ORDER BY i.id_cours, et.nom;
+```
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+ id_cours | etablissement | nb_inscrits 
+----------+---------------+-------------
+        1 | CODA Avignon  |           3
+        1 | CODA Dijon    |           5
+        1 | CODA Orléans  |           3
+        6 | CODA Avignon  |           2
+        6 | CODA Dijon    |           3
+        6 | CODA Orléans  |           2
+(6 rows)
+```
+
+</details>
+
+### Slide 121 · Membres par club : COUNT(*) ou COUNT(colonne) ?
+
+Avant : `\i sql/asso/schema.sql`
+
+**Prédisez :** combien de membres pour l'Escalade ?
+
+**COUNT(*)**
+
+```sql
+SELECT c.nom AS club,
+       COUNT(*) AS nb
+FROM asso.club c
+LEFT JOIN asso.etudiant e
+  ON e.id_club = c.id_club
+GROUP BY c.id_club, c.nom
+ORDER BY c.id_club;
+```
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+   club   | nb 
+----------+----
+ Échecs   |  2
+ Théâtre  |  1
+ Escalade |  1
+(3 rows)
+```
+
+</details>
+
+**COUNT(e.id_etudiant)**
+
+```sql
+SELECT c.nom AS club,
+       COUNT(e.id_etudiant) AS nb
+FROM asso.club c
+LEFT JOIN asso.etudiant e
+  ON e.id_club = c.id_club
+GROUP BY c.id_club, c.nom
+ORDER BY c.id_club;
+```
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+   club   | nb 
+----------+----
+ Échecs   |  2
+ Théâtre  |  1
+ Escalade |  0
+(3 rows)
+```
+
+</details>
+
+### Slide 123 · Les catégories d'au moins deux cours
+
+**À vous :** les catégories qui ont au moins 2 cours.
+
+<details>
+<summary>La requête</summary>
+
+```sql
+SELECT categorie, COUNT(*) AS nb_cours
+FROM ecole.cours
+GROUP BY categorie
+HAVING COUNT(*) >= 2
+ORDER BY categorie;
+```
+
+</details>
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+   categorie   | nb_cours 
+---------------+----------
+ Données       |        2
+ Informatique  |        3
+ Mathématiques |        2
+(3 rows)
+```
+
+</details>
+
+### Slide 124 · Le taux de réussite : 0 % ?
+
+**Prédisez :** le pourcentage de notes >= 10 dans les cours 1 et 2.
+
+**Entier / entier**
+
+```sql
+SELECT id_cours,
+  SUM(CASE WHEN valeur >= 10
+      THEN 1 ELSE 0 END)
+  / COUNT(valeur) AS taux
+FROM ecole.note
+WHERE id_cours IN (1, 2)
+GROUP BY id_cours
+ORDER BY id_cours;
+```
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+ id_cours | taux 
+----------+------
+        1 |    0
+        2 |    0
+(2 rows)
+```
+
+</details>
+
+**Avec 100.0**
+
+```sql
+SELECT id_cours, ROUND(
+  SUM(CASE WHEN valeur >= 10
+      THEN 1 ELSE 0 END)
+  * 100.0 / COUNT(valeur), 2) AS taux
+FROM ecole.note
+WHERE id_cours IN (1, 2)
+GROUP BY id_cours
+ORDER BY id_cours;
+```
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+ id_cours | taux  
+----------+-------
+        1 | 84.62
+        2 | 77.78
+(2 rows)
+```
+
+</details>
+
+### Slide 125 · Le filtre de droite : dans ON ou dans WHERE ?
 
 **Dans WHERE**
 
@@ -1498,7 +1922,7 @@ GROUP BY c.id_cours, c.titre;
 
 </details>
 
-### Slide 111 · j3_09 : inscrits par cours, même à 0
+### Slide 128 · j3_09 : inscrits par cours, même à 0
 
 **À vous :** le nombre d'inscrits de chaque cours, y compris les cours sans inscrit (0).
 
@@ -1535,7 +1959,7 @@ GROUP BY c.id_cours, c.titre;
 
 </details>
 
-### Slide 115 · Combien de villes pour CODA Dijon ?
+### Slide 131 · Combien de villes pour CODA Dijon ?
 
 Avant : `\i tp/J3/04-normalisation.sql`
 
@@ -1568,7 +1992,7 @@ ORDER BY etablissement;
 
 </details>
 
-### Slide 119 · La note sans inscription
+### Slide 138 · La note sans inscription
 
 **À vous :** les notes dont le couple (étudiant, cours) n'existe pas dans ecole.inscription.
 
@@ -1598,7 +2022,7 @@ WHERE NOT EXISTS (
 
 </details>
 
-### Slide 120 · Ajouter la contrainte composite
+### Slide 139 · Ajouter la contrainte composite
 
 **Prédisez :** laquelle des deux passe ?
 
@@ -1644,7 +2068,7 @@ ALTER TABLE
 
 </details>
 
-### Slide 122 · j3_20 : le cours qui ne peut pas exister
+### Slide 141 · j3_20 : le cours qui ne peut pas exister
 
 Avant : `\i tp/J3/04-normalisation.sql`
 
@@ -1676,7 +2100,75 @@ WHERE NOT EXISTS (
 
 </details>
 
-### Slide 124 · j3_16 : le prix au litre par style
+### Slide 143 · Créer une vue, l'interroger
+
+**Prédisez :** les inscrits au cours Réseaux, en passant par une vue.
+
+```sql
+CREATE OR REPLACE VIEW ecole.v_inscription AS
+SELECT e.prenom, e.nom, c.titre AS cours
+FROM ecole.inscription i
+JOIN ecole.etudiant e ON e.id_etudiant = i.id_etudiant
+JOIN ecole.cours c    ON c.id_cours = i.id_cours;
+
+SELECT prenom, nom
+FROM ecole.v_inscription
+WHERE cours = 'Réseaux';
+```
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+CREATE VIEW
+ prenom  |   nom    
+---------+----------
+ Lucas   | Martin
+ Camille | Simon
+ Louis   | Bertrand
+(3 rows)
+```
+
+</details>
+
+### Slide 145 · La vue matérialisée ne voit pas l'INSERT
+
+**Prédisez :** combien d'inscrits en Cryptographie (cours 8), avant et après REFRESH ?
+
+```sql
+CREATE MATERIALIZED VIEW ecole.mv_crypto AS
+SELECT COUNT(*) AS nb_inscrits
+FROM ecole.inscription WHERE id_cours = 8;
+
+INSERT INTO ecole.inscription (id_etudiant, id_cours)
+VALUES (1, 8);
+SELECT nb_inscrits FROM ecole.mv_crypto;
+
+REFRESH MATERIALIZED VIEW ecole.mv_crypto;
+SELECT nb_inscrits FROM ecole.mv_crypto;
+```
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+SELECT 1
+INSERT 0 1
+ nb_inscrits 
+-------------
+           0
+(1 row)
+
+REFRESH MATERIALIZED VIEW
+ nb_inscrits 
+-------------
+           1
+(1 row)
+```
+
+</details>
+
+### Slide 151 · j3_16 : le prix au litre par style
 
 Avant : `\i sql/bar/reference.sql`
 
@@ -1720,7 +2212,7 @@ GROUP BY s.nom;
 
 ## Vendredi
 
-### Slide 130 · CA livré à Paris : 380 attendu
+### Slide 157 · CA livré à Paris : 380 attendu
 
 Avant : `\i sql/boutique/load-mini.sql`
 
@@ -1774,7 +2266,7 @@ WHERE c.statut = 'livree'
 
 </details>
 
-### Slide 131 · Le panier moyen d'Alice
+### Slide 158 · Le panier moyen d'Alice
 
 Avant : `\i sql/boutique/load-mini.sql`
 
@@ -1824,7 +2316,7 @@ WHERE statut = 'livree'
 
 </details>
 
-### Slide 133 · j4_05 : agréger deux fois
+### Slide 160 · j4_05 : agréger deux fois
 
 Avant : `\i sql/boutique/load-mini.sql`
 
@@ -1858,7 +2350,7 @@ FROM (SELECT c.id_commande,
 
 </details>
 
-### Slide 136 · EXPLAIN : le plan, sans exécuter
+### Slide 163 · EXPLAIN : le plan, sans exécuter
 
 Avant : `\i sql/boutique/load.sql`
 
@@ -1885,7 +2377,7 @@ WHERE id_client = 4242;
 
 </details>
 
-### Slide 137 · EXPLAIN ANALYZE exécute la requête
+### Slide 164 · EXPLAIN ANALYZE exécute la requête
 
 Avant : `\i sql/boutique/load.sql`
 
@@ -1903,20 +2395,20 @@ WHERE id_client = 4242;
 ```
                                                 QUERY PLAN                                                 
 -----------------------------------------------------------------------------------------------------------
- Seq Scan on commande  (cost=0.00..2623.00 rows=10 width=14) (actual time=0.392..1.733 rows=15.00 loops=1)
+ Seq Scan on commande  (cost=0.00..2623.00 rows=10 width=14) (actual time=0.425..1.723 rows=15.00 loops=1)
    Filter: (id_client = 4242)
    Rows Removed by Filter: 99985
    Buffers: shared hit=1373
  Planning:
    Buffers: shared hit=9
- Planning Time: 0.062 ms
- Execution Time: 1.737 ms
+ Planning Time: 0.035 ms
+ Execution Time: 1.727 ms
 (8 rows)
 ```
 
 </details>
 
-### Slide 139 · Un index sur id_client
+### Slide 166 · Un index sur id_client
 
 Avant : `\i sql/boutique/load.sql`
 
@@ -1947,7 +2439,7 @@ CREATE INDEX
 
 </details>
 
-### Slide 141 · Index ou Seq Scan ?
+### Slide 168 · Index ou Seq Scan ?
 
 Avant : `\i sql/boutique/load.sql`, puis `CREATE INDEX commande_statut_idx ON boutique.commande (statut);`
 
@@ -1967,7 +2459,7 @@ WHERE statut = 'livree';
 ```
                            QUERY PLAN                           
 ----------------------------------------------------------------
- Seq Scan on commande  (cost=0.00..2623.00 rows=84640 width=25)
+ Seq Scan on commande  (cost=0.00..2623.00 rows=84707 width=25)
    Filter: (statut = 'livree'::text)
 (2 rows)
 ```
@@ -1988,16 +2480,16 @@ WHERE statut = 'annulee';
 ```
                                       QUERY PLAN                                      
 --------------------------------------------------------------------------------------
- Bitmap Heap Scan on commande  (cost=36.19..1447.72 rows=3083 width=25)
+ Bitmap Heap Scan on commande  (cost=36.22..1447.80 rows=3087 width=25)
    Recheck Cond: (statut = 'annulee'::text)
-   ->  Bitmap Index Scan on commande_statut_idx  (cost=0.00..35.41 rows=3083 width=0)
+   ->  Bitmap Index Scan on commande_statut_idx  (cost=0.00..35.44 rows=3087 width=0)
          Index Cond: (statut = 'annulee'::text)
 (4 rows)
 ```
 
 </details>
 
-### Slide 142 · Mars 2025 : combien de lignes estimées ?
+### Slide 169 · Mars 2025 : combien de lignes estimées ?
 
 Avant : `\i sql/boutique/load.sql`
 
@@ -2022,14 +2514,14 @@ WHERE date_commande >= DATE '2025-03-01'
 
                                          QUERY PLAN                                         
 --------------------------------------------------------------------------------------------
- Seq Scan on commande  (cost=0.00..2873.00 rows=4052 width=25)
+ Seq Scan on commande  (cost=0.00..2873.00 rows=3995 width=25)
    Filter: ((date_commande >= '2025-03-01'::date) AND (date_commande < '2025-04-01'::date))
 (2 rows)
 ```
 
 </details>
 
-### Slide 147 · j4_13 : CA par ville, la version juste
+### Slide 174 · j4_13 : CA par ville, la version juste
 
 Avant : `\i sql/boutique/load.sql`
 
