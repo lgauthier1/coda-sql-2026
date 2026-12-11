@@ -1,10 +1,14 @@
 -- Module SQL CODA 2026
 -- =====================================================================
--- J4 · 02 · Analyse des performances : EXPLAIN, index, statistiques
+-- J4 · 02 · Analyse des performances : EXPLAIN et index
 -- Lancer : \i tp/J4/02-performance.sql
 -- Ce fichier recharge le schéma boutique (scale 1 : 100 000 commandes,
 -- 300 000 lignes, environ 2 secondes) : les index créés sont repartis.
 -- Les vérifications j4_xx supposent scale = 1.
+--
+-- En classe : sections 1 et 2 (j4_08, j4_09, la question du Seq Scan).
+-- Section 3 (j4_13) : bonus en classe si vous avez fini. La suite
+-- (sections 4 à 8) est un bonus, à faire à la maison.
 --
 -- Règles du jeu :
 --   * On vérifie le RÉSULTAT avant et après chaque optimisation : une
@@ -72,7 +76,39 @@ EXPLAIN SELECT * FROM boutique.commande WHERE statut = 'annulee';
 
 
 -- ---------------------------------------------------------------------
--- 3 · Estimations contre réalité : une fonction sur la colonne
+-- 3 · Rapide et faux, puis juste (et plus simple)
+-- ---------------------------------------------------------------------
+-- La requête « CA livré par ville » de l'analyse, sur 100 000 commandes :
+SELECT * FROM tp.mesurer($$
+    SELECT cl.ville, SUM(c.montant_total) AS ca
+    FROM boutique.client cl
+    JOIN boutique.commande c       ON c.id_client = cl.id_client
+    JOIN boutique.ligne_commande l ON l.id_commande = c.id_commande
+    WHERE c.statut = 'livree'
+    GROUP BY cl.ville
+$$, 3);
+-- j4_13 · Écrivez la version juste (ville, ca), mesurez-la, comparez les
+--         résultats ET les plans.
+-- Colonnes attendues : ville, ca
+SELECT tp.verifier('j4_13', $$
+    -- votre requête ici
+$$);
+SELECT * FROM tp.mesurer($$
+    SELECT cl.ville, SUM(c.montant_total) AS ca
+    FROM boutique.client cl
+    JOIN boutique.commande c ON c.id_client = cl.id_client
+    WHERE c.statut = 'livree'
+    GROUP BY cl.ville
+$$, 3);
+-- à vous :
+
+
+-- =====================================================================
+-- BONUS, à la maison (facultatif) : sections 4 à 8.
+-- =====================================================================
+
+-- ---------------------------------------------------------------------
+-- 4 · Estimations contre réalité : une fonction sur la colonne
 -- ---------------------------------------------------------------------
 CREATE INDEX commande_date_idx ON boutique.commande (date_commande);
 EXPLAIN ANALYZE
@@ -94,7 +130,26 @@ WHERE date_commande >= DATE '2025-03-01' AND date_commande < DATE '2025-04-01';
 
 
 -- ---------------------------------------------------------------------
--- 4 · Index composite : l'ordre des colonnes compte
+-- 5 · Statistiques périmées et ANALYZE
+-- ---------------------------------------------------------------------
+CREATE TABLE boutique.evenement (id integer, type text) WITH (autovacuum_enabled = off);
+INSERT INTO boutique.evenement SELECT i, 'clic' FROM generate_series(1, 1000) i;
+ANALYZE boutique.evenement;
+INSERT INTO boutique.evenement SELECT i, 'achat' FROM generate_series(1001, 51000) i;
+-- Les statistiques datent d'avant les 50 000 'achat' :
+EXPLAIN ANALYZE SELECT * FROM boutique.evenement WHERE type = 'achat';
+-- j4_14 · Mettez à jour les statistiques de boutique.evenement, puis relancez
+--         l'EXPLAIN ANALYZE : comparez rows estimées et réelles.
+-- à vous :
+
+SELECT tp.controle('j4_14',
+    EXISTS (SELECT 1 FROM pg_stats WHERE schemaname = 'boutique' AND tablename = 'evenement'
+                 AND attname = 'type' AND 'achat' = ANY (most_common_vals::text::text[])),
+    'les statistiques de boutique.evenement ne connaissent pas encore la valeur achat');
+EXPLAIN ANALYZE SELECT * FROM boutique.evenement WHERE type = 'achat';
+
+-- ---------------------------------------------------------------------
+-- 6 · Index composite : l'ordre des colonnes compte
 -- ---------------------------------------------------------------------
 -- j4_11 · Les 5 dernières commandes du client 4242 (id_commande,
 --         date_commande), de la plus récente à la plus ancienne ; à date
@@ -123,35 +178,7 @@ WHERE id_client = 4242 ORDER BY date_commande DESC, id_commande DESC LIMIT 5;
 
 
 -- ---------------------------------------------------------------------
--- 5 · Rapide et faux, puis juste (et plus simple)
--- ---------------------------------------------------------------------
--- La requête « CA livré par ville » de l'analyse, sur 100 000 commandes :
-SELECT * FROM tp.mesurer($$
-    SELECT cl.ville, SUM(c.montant_total) AS ca
-    FROM boutique.client cl
-    JOIN boutique.commande c       ON c.id_client = cl.id_client
-    JOIN boutique.ligne_commande l ON l.id_commande = c.id_commande
-    WHERE c.statut = 'livree'
-    GROUP BY cl.ville
-$$, 3);
--- j4_13 · Écrivez la version juste (ville, ca), mesurez-la, comparez les
---         résultats ET les plans.
--- Colonnes attendues : ville, ca
-SELECT tp.verifier('j4_13', $$
-    -- votre requête ici
-$$);
-SELECT * FROM tp.mesurer($$
-    SELECT cl.ville, SUM(c.montant_total) AS ca
-    FROM boutique.client cl
-    JOIN boutique.commande c ON c.id_client = cl.id_client
-    WHERE c.statut = 'livree'
-    GROUP BY cl.ville
-$$, 3);
--- à vous :
-
-
--- ---------------------------------------------------------------------
--- 6 · Un index a un coût : stockage et écritures
+-- 7 · Un index a un coût : stockage et écritures
 -- ---------------------------------------------------------------------
 SELECT pg_size_pretty(pg_relation_size('boutique.commande')) AS table_commande,
        pg_size_pretty(pg_indexes_size('boutique.commande'))  AS index_commande;
@@ -173,25 +200,6 @@ INSERT INTO boutique.copie_avec_index SELECT * FROM boutique.commande;
 -- Question · Faut-il garder commande_statut_idx ? commande_id_client_idx ?
 -- à vous :
 
-
--- ---------------------------------------------------------------------
--- 7 · Statistiques périmées et ANALYZE
--- ---------------------------------------------------------------------
-CREATE TABLE boutique.evenement (id integer, type text) WITH (autovacuum_enabled = off);
-INSERT INTO boutique.evenement SELECT i, 'clic' FROM generate_series(1, 1000) i;
-ANALYZE boutique.evenement;
-INSERT INTO boutique.evenement SELECT i, 'achat' FROM generate_series(1001, 51000) i;
--- Les statistiques datent d'avant les 50 000 'achat' :
-EXPLAIN ANALYZE SELECT * FROM boutique.evenement WHERE type = 'achat';
--- j4_14 · Mettez à jour les statistiques de boutique.evenement, puis relancez
---         l'EXPLAIN ANALYZE : comparez rows estimées et réelles.
--- à vous :
-
-SELECT tp.controle('j4_14',
-    EXISTS (SELECT 1 FROM pg_stats WHERE schemaname = 'boutique' AND tablename = 'evenement'
-                 AND attname = 'type' AND 'achat' = ANY (most_common_vals::text::text[])),
-    'les statistiques de boutique.evenement ne connaissent pas encore la valeur achat');
-EXPLAIN ANALYZE SELECT * FROM boutique.evenement WHERE type = 'achat';
 
 -- ---------------------------------------------------------------------
 -- 8 · Trois caches, à ne pas confondre

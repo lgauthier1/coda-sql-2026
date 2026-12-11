@@ -41,7 +41,7 @@ déclaré ; son mot de passe est `coda`.
 | Lundi | `tp/J1/` | tables, clés, contraintes, premiers `SELECT` |
 | Mardi | `tp/J2/` | filtres, `NULL`, tri, `CASE`, `UNION`, sous-requêtes, `CREATE TABLE`, modifications, transactions |
 | Jeudi | `tp/J3/` | jointures, agrégats, atelier bar, normalisation, `ALTER TABLE` |
-| Vendredi | `tp/J4/` | analyse de données, `EXPLAIN`, index, statistiques |
+| Vendredi | `tp/J4/` | analyse de données, `EXPLAIN`, index |
 
 Chaque fichier : lire la consigne en commentaire, écrire la requête à la
 place indiquée, relancer le fichier avec `\i`. La base répond OK, ou KO avec
@@ -56,7 +56,7 @@ En cours, ces fichiers servent aux ateliers (deux ou trois par jour à partir
 de mardi). Chaque atelier indique ce qui est essentiel, ce qui va plus loin et
 le bonus. Le reste se fait en fin de journée ou à la maison.
 
-Le projet final (lancé vendredi après-midi) :
+Le projet final (présenté vendredi à 11 h 40) :
 https://github.com/lgauthier1/coda-sql-2026-projet. Le sujet et la façon
 de le rendre sont dans son README.
 

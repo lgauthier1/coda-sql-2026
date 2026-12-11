@@ -53,7 +53,6 @@ INSERT INTO tp.attendu (code, ordonne, colonnes, indice, nb_lignes, empreinte, e
     ('j3_18', false, 'etablissement, etablissement_ville', 'SELECT DISTINCT sur les deux colonnes', 4, '95516930fdc518938595de9a9e9b2600', '4255157320b777d39932fc26c933e491'),
     ('j3_19', false, 'nb_lignes', 'COUNT(*) des lignes de la table plate où etablissement = ''CODA Orléans''', 1, '661c396d7fec567aa921a5a923cb69ec', '661c396d7fec567aa921a5a923cb69ec'),
     ('j3_20', false, 'titre', 'NOT EXISTS sur inscription_plate.cours = c.titre', 1, '838a68200a0bcffb3cdf91c027a4409d', '838a68200a0bcffb3cdf91c027a4409d'),
-    ('j3_21', false, 'id_note, id_etudiant, id_cours', 'anti-jointure sur DEUX colonnes : i.id_etudiant = n.id_etudiant AND i.id_cours = n.id_cours', 1, '8d826b2ee00d9b012968596b1bb34a10', '8d826b2ee00d9b012968596b1bb34a10'),
     ('j3_j1', false, 'prenom, club', 'INNER JOIN asso.club c (JOIN tout court = INNER JOIN) ON c.id_club = e.id_club : 3 lignes, ni Tom ni l''Escalade', 3, '9508da97762025733f91a7326aebe3e8', '14115adb97ac17026e9efaaf7b36362f'),
     ('j3_j2', false, 'prenom, club', 'LEFT JOIN : tous les étudiants (table de gauche), club NULL pour Tom : 4 lignes', 4, '3c27f3a5346e495dcd768d59ac9e9adb', 'e7f1b8f0fd476fda26f0396e94ec5dc1'),
     ('j3_j3', false, 'prenom, club', 'FROM asso.etudiant e RIGHT JOIN asso.club c : tous les clubs, prenom NULL pour l''Escalade : 4 lignes', 4, 'df92021133e9d2688c7e403d9713b53d', '6d602606c82effb6bb347629dacb0093'),

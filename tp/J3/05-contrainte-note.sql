@@ -7,29 +7,31 @@
 -- =====================================================================
 \ir ../../sql/reset-ecole.sql
 
--- j3_21 · Les notes qui violent la règle : id_note, id_etudiant, id_cours.
--- Colonnes attendues : id_note, id_etudiant, id_cours
-SELECT tp.verifier('j3_21', $$
-    -- votre requête ici
-$$);
+-- Vu en cours (à lancer, rien à écrire) ------------------------------
+-- 1. La note fautive : pour chaque note, on cherche l'inscription du même
+--    étudiant au même cours. Aucune trouvée : la note sort.
+SELECT n.id_note, n.id_etudiant, n.id_cours
+FROM ecole.note n
+WHERE NOT EXISTS (SELECT 1 FROM ecole.inscription i
+                  WHERE i.id_etudiant = n.id_etudiant AND i.id_cours = n.id_cours);
 
--- Faire respecter la règle : une clé étrangère composée, de note vers
--- inscription (le couple (id_etudiant, id_cours) y est UNIQUE).
--- Tant que la donnée fautive est là, PostgreSQL refuse :
+-- 2. Faire respecter la règle : une clé étrangère composée, de note vers
+--    inscription (le couple (id_etudiant, id_cours) y est UNIQUE).
+--    Tant que la donnée fautive est là, PostgreSQL refuse :
 ALTER TABLE ecole.note
     ADD CONSTRAINT note_inscription_fkey
     FOREIGN KEY (id_etudiant, id_cours) REFERENCES ecole.inscription (id_etudiant, id_cours); -- erreur attendue
 
--- Décision métier (donnée par la scolarité) : Jules Moreau suit bien Réseaux
--- depuis le 2 septembre, son inscription a été oubliée. On corrige la
--- donnée, pas la règle.
--- j3_22 · Corrigez la donnée, puis ajoutez la contrainte note_inscription_fkey.
--- à vous :
-
-SELECT tp.controle('j3_22',
-    EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'note_inscription_fkey'
-             AND conrelid = 'ecole.note'::regclass AND contype = 'f'),
-    'la contrainte note_inscription_fkey n''existe pas sur ecole.note');
+-- 3. Décision métier (donnée par la scolarité) : Jules Moreau suit bien
+--    Réseaux depuis le 2 septembre, son inscription a été oubliée. On
+--    corrige la donnée, pas la règle, puis on ajoute la contrainte :
+BEGIN;
+INSERT INTO ecole.inscription (id_etudiant, id_cours, date_inscription) VALUES (7, 5, '2026-09-02');
+ALTER TABLE ecole.note
+    ADD CONSTRAINT note_inscription_fkey
+    FOREIGN KEY (id_etudiant, id_cours) REFERENCES ecole.inscription (id_etudiant, id_cours);
+COMMIT;
+-- ---------------------------------------------------------------------
 
 -- La règle est maintenant garantie par la base :
 SELECT tp.rejete('j3_23', $$INSERT INTO ecole.note (id_etudiant, id_cours, valeur, date_note) VALUES (19, 1, 12, '2026-12-01')$$);

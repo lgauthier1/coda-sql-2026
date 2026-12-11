@@ -1544,9 +1544,9 @@ WHERE i.id_etudiant IS NULL;
 
 </details>
 
-### Slide 115 · NOT IN ou NOT EXISTS ?
+### Slide 116 · NOT IN ou NOT EXISTS ?
 
-**Prédisez :** quel nombre pour chaque requête ?
+**Prédisez :** le cours 5 a les notes 15, 10, 12 et un absent (NULL). Combien de notes ne valent ni 15, ni 10, ni 12 ?
 
 **NOT IN**
 
@@ -1591,7 +1591,7 @@ WHERE NOT EXISTS
 
 </details>
 
-### Slide 116 · Compter les notes du cours 1
+### Slide 117 · Compter les notes du cours 1
 
 **À vous :** pour le cours 1 : le nombre de notes, le nombre de notes saisies (non NULL), le nombre d'étudiants différents.
 
@@ -1620,7 +1620,7 @@ WHERE id_cours = 1;
 
 </details>
 
-### Slide 117 · Combien de cours par catégorie ?
+### Slide 118 · Combien de cours par catégorie ?
 
 **À vous :** le nombre de cours de chaque catégorie.
 
@@ -1651,7 +1651,7 @@ ORDER BY categorie;
 
 </details>
 
-### Slide 119 · La moyenne de chaque cours
+### Slide 120 · La moyenne de chaque cours
 
 **À vous :** le titre et la moyenne de chaque cours, arrondie à 2 décimales.
 
@@ -1686,7 +1686,7 @@ GROUP BY c.id_cours, c.titre;
 
 </details>
 
-### Slide 120 · Grouper sur deux colonnes
+### Slide 121 · Grouper sur deux colonnes
 
 **Prédisez :** pour les cours 1 et 6 (catégorie Données) : combien d'inscrits de chaque établissement ?
 
@@ -1720,7 +1720,7 @@ ORDER BY i.id_cours, et.nom;
 
 </details>
 
-### Slide 121 · Membres par club : COUNT(*) ou COUNT(colonne) ?
+### Slide 122 · Membres par club : COUNT(*) ou COUNT(colonne) ?
 
 Avant : `\i sql/asso/schema.sql`
 
@@ -1778,7 +1778,7 @@ ORDER BY c.id_club;
 
 </details>
 
-### Slide 123 · Les catégories d'au moins deux cours
+### Slide 124 · Les catégories d'au moins deux cours
 
 **À vous :** les catégories qui ont au moins 2 cours.
 
@@ -1809,21 +1809,18 @@ ORDER BY categorie;
 
 </details>
 
-### Slide 124 · Le taux de réussite : 0 % ?
+### Slide 125 · Le taux de réussite : 0 % ?
 
-**Prédisez :** le pourcentage de notes >= 10 dans les cours 1 et 2.
+**Prédisez :** cours 1 : 11 notes >= 10 sur 13. Cours 2 : 7 sur 9. Quel taux de réussite affiche chaque requête ?
 
 **Entier / entier**
 
 ```sql
 SELECT id_cours,
-  SUM(CASE WHEN valeur >= 10
-      THEN 1 ELSE 0 END)
+  SUM(CASE WHEN valeur >= 10 THEN 1 ELSE 0 END)
   / COUNT(valeur) AS taux
-FROM ecole.note
-WHERE id_cours IN (1, 2)
-GROUP BY id_cours
-ORDER BY id_cours;
+FROM ecole.note WHERE id_cours IN (1, 2)
+GROUP BY id_cours ORDER BY id_cours;
 ```
 
 <details>
@@ -1843,13 +1840,10 @@ ORDER BY id_cours;
 
 ```sql
 SELECT id_cours, ROUND(
-  SUM(CASE WHEN valeur >= 10
-      THEN 1 ELSE 0 END)
+  SUM(CASE WHEN valeur >= 10 THEN 1 ELSE 0 END)
   * 100.0 / COUNT(valeur), 2) AS taux
-FROM ecole.note
-WHERE id_cours IN (1, 2)
-GROUP BY id_cours
-ORDER BY id_cours;
+FROM ecole.note WHERE id_cours IN (1, 2)
+GROUP BY id_cours ORDER BY id_cours;
 ```
 
 <details>
@@ -1865,7 +1859,9 @@ ORDER BY id_cours;
 
 </details>
 
-### Slide 125 · Le filtre de droite : dans ON ou dans WHERE ?
+### Slide 126 · Le filtre de droite : dans ON ou dans WHERE ?
+
+**Prédisez :** le responsable Informatique veut, pour ses 3 cours, le nombre de notes >= 16 (0 si aucune).
 
 **Dans WHERE**
 
@@ -1873,7 +1869,8 @@ ORDER BY id_cours;
 SELECT c.titre, COUNT(n.valeur)
 FROM ecole.cours c LEFT JOIN ecole.note n
   ON n.id_cours = c.id_cours
-WHERE n.valeur >= 16
+WHERE c.categorie = 'Informatique'
+  AND n.valeur >= 16
 GROUP BY c.id_cours, c.titre;
 ```
 
@@ -1881,14 +1878,11 @@ GROUP BY c.id_cours, c.titre;
 <summary>Le résultat attendu</summary>
 
 ```
-              titre              | count 
----------------------------------+-------
- Communication professionnelle   |     1
- Python pour la data             |     2
- Développement web               |     1
- Algorithmique                   |     2
- Bases de données relationnelles |     5
-(5 rows)
+       titre       | count 
+-------------------+-------
+ Algorithmique     |     2
+ Développement web |     1
+(2 rows)
 ```
 
 </details>
@@ -1900,6 +1894,7 @@ SELECT c.titre, COUNT(n.valeur)
 FROM ecole.cours c LEFT JOIN ecole.note n
   ON n.id_cours = c.id_cours
  AND n.valeur >= 16
+WHERE c.categorie = 'Informatique'
 GROUP BY c.id_cours, c.titre;
 ```
 
@@ -1907,17 +1902,12 @@ GROUP BY c.id_cours, c.titre;
 <summary>Le résultat attendu</summary>
 
 ```
-              titre              | count 
----------------------------------+-------
- Réseaux                         |     0
- Communication professionnelle   |     1
- Python pour la data             |     2
- Cryptographie                   |     0
- Développement web               |     1
- Statistiques                    |     0
- Algorithmique                   |     2
- Bases de données relationnelles |     5
-(8 rows)
+       titre       | count 
+-------------------+-------
+ Algorithmique     |     2
+ Développement web |     1
+ Réseaux           |     0
+(3 rows)
 ```
 
 </details>
@@ -1992,12 +1982,7 @@ ORDER BY etablissement;
 
 </details>
 
-### Slide 138 · La note sans inscription
-
-**À vous :** les notes dont le couple (étudiant, cours) n'existe pas dans ecole.inscription.
-
-<details>
-<summary>La requête</summary>
+### Slide 139 · Trouver la note fautive
 
 ```sql
 SELECT n.id_note, n.id_etudiant, n.id_cours
@@ -2007,8 +1992,6 @@ WHERE NOT EXISTS (
   WHERE i.id_etudiant = n.id_etudiant
     AND i.id_cours    = n.id_cours);
 ```
-
-</details>
 
 <details>
 <summary>Le résultat attendu</summary>
@@ -2022,9 +2005,7 @@ WHERE NOT EXISTS (
 
 </details>
 
-### Slide 139 · Ajouter la contrainte composite
-
-**Prédisez :** laquelle des deux passe ?
+### Slide 140 · Ajouter la contrainte : d'abord la donnée
 
 **La contrainte seule**
 
@@ -2068,7 +2049,48 @@ ALTER TABLE
 
 </details>
 
-### Slide 141 · j3_20 : le cours qui ne peut pas exister
+### Slide 141 · La règle tient
+
+Avant : `INSERT INTO ecole.inscription (id_etudiant, id_cours) VALUES (7, 5);`, puis `ALTER TABLE ecole.note ADD CONSTRAINT note_inscription_fkey`, puis `  FOREIGN KEY (id_etudiant, id_cours) REFERENCES ecole.inscription (id_etudiant, id_cours);`
+
+**Exemple valide**
+
+```sql
+-- Léa Martin (1) est inscrite en BDD (1)
+INSERT INTO ecole.note
+  (id_etudiant, id_cours, valeur, date_note)
+VALUES (1, 1, 14, '2026-12-01');
+```
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+INSERT 0 1
+```
+
+</details>
+
+**Contre-exemple**
+
+```sql
+-- Léa n'est pas inscrite en Cryptographie (8)
+INSERT INTO ecole.note
+  (id_etudiant, id_cours, valeur, date_note)
+VALUES (1, 8, 14, '2026-12-01');
+```
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+ERROR:  insert or update on table "note" violates foreign key constraint "note_inscription_fkey"
+DETAIL:  Key (id_etudiant, id_cours)=(1, 8) is not present in table "inscription".
+```
+
+</details>
+
+### Slide 143 · j3_20 : le cours qui ne peut pas exister
 
 Avant : `\i tp/J3/04-normalisation.sql`
 
@@ -2100,7 +2122,7 @@ WHERE NOT EXISTS (
 
 </details>
 
-### Slide 143 · Créer une vue, l'interroger
+### Slide 145 · Créer une vue, l'interroger
 
 **Prédisez :** les inscrits au cours Réseaux, en passant par une vue.
 
@@ -2131,7 +2153,7 @@ CREATE VIEW
 
 </details>
 
-### Slide 145 · La vue matérialisée ne voit pas l'INSERT
+### Slide 147 · La vue matérialisée ne voit pas l'INSERT
 
 **Prédisez :** combien d'inscrits en Cryptographie (cours 8), avant et après REFRESH ?
 
@@ -2168,7 +2190,7 @@ REFRESH MATERIALIZED VIEW
 
 </details>
 
-### Slide 151 · j3_16 : le prix au litre par style
+### Slide 153 · j3_16 : le prix au litre par style
 
 Avant : `\i sql/bar/reference.sql`
 
@@ -2212,7 +2234,7 @@ GROUP BY s.nom;
 
 ## Vendredi
 
-### Slide 157 · CA livré à Paris : 380 attendu
+### Slide 159 · CA livré à Paris : 380 attendu
 
 Avant : `\i sql/boutique/load-mini.sql`
 
@@ -2266,7 +2288,7 @@ WHERE c.statut = 'livree'
 
 </details>
 
-### Slide 158 · Le panier moyen d'Alice
+### Slide 160 · Le panier moyen d'Alice
 
 Avant : `\i sql/boutique/load-mini.sql`
 
@@ -2316,24 +2338,23 @@ WHERE statut = 'livree'
 
 </details>
 
-### Slide 160 · j4_05 : agréger deux fois
+### Slide 162 · j4_06 : les ex æquo
 
 Avant : `\i sql/boutique/load-mini.sql`
 
-**À vous :** le nombre moyen d'articles par commande livrée (boutique_mini), arrondi à 2 décimales.
+**À vous :** la ou les plus petites commandes livrées (id_commande, montant_total), ex æquo compris.
 
 <details>
 <summary>La requête</summary>
 
 ```sql
-SELECT ROUND(AVG(nb_articles), 2) AS articles_moyen
-FROM (SELECT c.id_commande,
-             SUM(l.quantite) AS nb_articles
-      FROM boutique_mini.commande c
-      JOIN boutique_mini.ligne_commande l
-        ON l.id_commande = c.id_commande
-      WHERE c.statut = 'livree'
-      GROUP BY c.id_commande) par_commande;
+SELECT id_commande, montant_total
+FROM boutique_mini.commande
+WHERE statut = 'livree'
+  AND montant_total = (
+      SELECT MIN(montant_total)
+      FROM boutique_mini.commande
+      WHERE statut = 'livree');
 ```
 
 </details>
@@ -2342,24 +2363,54 @@ FROM (SELECT c.id_commande,
 <summary>Le résultat attendu</summary>
 
 ```
- articles_moyen 
-----------------
-           3.50
-(1 row)
+ id_commande | montant_total 
+-------------+---------------
+           1 |         90.00
+           3 |         90.00
+(2 rows)
 ```
 
 </details>
 
-### Slide 163 · EXPLAIN : le plan, sans exécuter
+### Slide 166 · Une requête qui se fait attendre
 
 Avant : `\i sql/boutique/load.sql`
 
-**Prédisez :** la table entière est-elle lue pour trouver les commandes d'un client ?
+**Prédisez :** le service marketing veut le nombre de clients fidèles (plus de 15 commandes). Combien de temps va prendre la requête ?
+
+```sql
+\timing on
+SELECT count(*) AS clients_fideles
+FROM boutique.client cl
+WHERE (SELECT count(*)
+       FROM boutique.commande c
+       WHERE c.id_client = cl.id_client) > 15;
+```
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+Timing is on.
+ clients_fideles 
+-----------------
+             483
+(1 row)
+
+Time: 13045.099 ms (00:13.045)
+```
+
+</details>
+
+### Slide 167 · EXPLAIN : demander le plan
+
+Avant : `\i sql/boutique/load.sql`
+
+**Prédisez :** pour trouver les commandes du client 4242, PostgreSQL va-t-il lire toute la table ?
 
 ```sql
 EXPLAIN
-SELECT id_commande, date_commande,
-       montant_total
+SELECT id_commande, date_commande, montant_total
 FROM boutique.commande
 WHERE id_client = 4242;
 ```
@@ -2377,14 +2428,15 @@ WHERE id_client = 4242;
 
 </details>
 
-### Slide 164 · EXPLAIN ANALYZE exécute la requête
+### Slide 169 · EXPLAIN ANALYZE : le trajet réel
 
 Avant : `\i sql/boutique/load.sql`
 
+**Prédisez :** combien de commandes pour le client 4242, et combien de pages lues pour les trouver ?
+
 ```sql
 EXPLAIN ANALYZE
-SELECT id_commande, date_commande,
-       montant_total
+SELECT id_commande, date_commande, montant_total
 FROM boutique.commande
 WHERE id_client = 4242;
 ```
@@ -2395,30 +2447,30 @@ WHERE id_client = 4242;
 ```
                                                 QUERY PLAN                                                 
 -----------------------------------------------------------------------------------------------------------
- Seq Scan on commande  (cost=0.00..2623.00 rows=10 width=14) (actual time=0.425..1.723 rows=15.00 loops=1)
+ Seq Scan on commande  (cost=0.00..2623.00 rows=10 width=14) (actual time=0.482..1.805 rows=15.00 loops=1)
    Filter: (id_client = 4242)
    Rows Removed by Filter: 99985
    Buffers: shared hit=1373
  Planning:
    Buffers: shared hit=9
- Planning Time: 0.035 ms
- Execution Time: 1.727 ms
+ Planning Time: 0.058 ms
+ Execution Time: 1.824 ms
 (8 rows)
 ```
 
 </details>
 
-### Slide 166 · Un index sur id_client
+### Slide 171 · Un index sur id_client
 
 Avant : `\i sql/boutique/load.sql`
+
+**Prédisez :** après CREATE INDEX, le plan change-t-il ?
 
 ```sql
 CREATE INDEX commande_id_client_idx
     ON boutique.commande (id_client);
-
 EXPLAIN
-SELECT id_commande, date_commande,
-       montant_total
+SELECT id_commande, date_commande, montant_total
 FROM boutique.commande
 WHERE id_client = 4242;
 ```
@@ -2439,17 +2491,47 @@ CREATE INDEX
 
 </details>
 
-### Slide 168 · Index ou Seq Scan ?
+### Slide 173 · Les clients fidèles, avec l'index
+
+Avant : `\i sql/boutique/load.sql`, puis `CREATE INDEX commande_id_client_idx ON boutique.commande (id_client);`
+
+**Prédisez :** la même requête qu'il y a dix minutes, l'index en plus : même nombre de clients ? combien de temps ?
+
+```sql
+\timing on
+SELECT count(*) AS clients_fideles
+FROM boutique.client cl
+WHERE (SELECT count(*)
+       FROM boutique.commande c
+       WHERE c.id_client = cl.id_client) > 15;
+```
+
+<details>
+<summary>Le résultat attendu</summary>
+
+```
+Timing is on.
+ clients_fideles 
+-----------------
+             483
+(1 row)
+
+Time: 6.761 ms
+```
+
+</details>
+
+### Slide 174 · Index ou Seq Scan ?
 
 Avant : `\i sql/boutique/load.sql`, puis `CREATE INDEX commande_statut_idx ON boutique.commande (statut);`
 
-**Prédisez :** quel plan pour chaque statut ?
+**Prédisez :** un index existe sur statut. PostgreSQL l'utilise-t-il pour 'livree' ? pour 'annulee' ?
 
 **'livree' : 85 % des commandes**
 
 ```sql
-EXPLAIN SELECT *
-FROM boutique.commande
+EXPLAIN (COSTS OFF)
+SELECT * FROM boutique.commande
 WHERE statut = 'livree';
 ```
 
@@ -2457,9 +2539,9 @@ WHERE statut = 'livree';
 <summary>Le résultat attendu</summary>
 
 ```
-                           QUERY PLAN                           
-----------------------------------------------------------------
- Seq Scan on commande  (cost=0.00..2623.00 rows=84707 width=25)
+             QUERY PLAN              
+-------------------------------------
+ Seq Scan on commande
    Filter: (statut = 'livree'::text)
 (2 rows)
 ```
@@ -2469,8 +2551,8 @@ WHERE statut = 'livree';
 **'annulee' : 3 % des commandes**
 
 ```sql
-EXPLAIN SELECT *
-FROM boutique.commande
+EXPLAIN (COSTS OFF)
+SELECT * FROM boutique.commande
 WHERE statut = 'annulee';
 ```
 
@@ -2478,65 +2560,31 @@ WHERE statut = 'annulee';
 <summary>Le résultat attendu</summary>
 
 ```
-                                      QUERY PLAN                                      
---------------------------------------------------------------------------------------
- Bitmap Heap Scan on commande  (cost=36.22..1447.80 rows=3087 width=25)
+                   QUERY PLAN                   
+------------------------------------------------
+ Bitmap Heap Scan on commande
    Recheck Cond: (statut = 'annulee'::text)
-   ->  Bitmap Index Scan on commande_statut_idx  (cost=0.00..35.44 rows=3087 width=0)
+   ->  Bitmap Index Scan on commande_statut_idx
          Index Cond: (statut = 'annulee'::text)
 (4 rows)
 ```
 
 </details>
 
-### Slide 169 · Mars 2025 : combien de lignes estimées ?
+### Slide 177 · Section 2 : l'index ignoré
 
 Avant : `\i sql/boutique/load.sql`
 
-```sql
-EXPLAIN SELECT * FROM boutique.commande
-WHERE extract(year FROM date_commande) = 2025
-  AND extract(month FROM date_commande) = 3;
-EXPLAIN SELECT * FROM boutique.commande
-WHERE date_commande >= DATE '2025-03-01'
-  AND date_commande <  DATE '2025-04-01';
-```
-
-<details>
-<summary>Le résultat attendu</summary>
-
-```
-                                                       QUERY PLAN                                                        
--------------------------------------------------------------------------------------------------------------------------
- Seq Scan on commande  (cost=0.00..3373.00 rows=2 width=25)
-   Filter: ((EXTRACT(year FROM date_commande) = '2025'::numeric) AND (EXTRACT(month FROM date_commande) = '3'::numeric))
-(2 rows)
-
-                                         QUERY PLAN                                         
---------------------------------------------------------------------------------------------
- Seq Scan on commande  (cost=0.00..2873.00 rows=3995 width=25)
-   Filter: ((date_commande >= '2025-03-01'::date) AND (date_commande < '2025-04-01'::date))
-(2 rows)
-```
-
-</details>
-
-### Slide 174 · j4_13 : CA par ville, la version juste
-
-Avant : `\i sql/boutique/load.sql`
-
-**À vous :** le chiffre d'affaires des commandes livrées, par ville (ville, ca).
+**À vous :** pourquoi l'index sur statut sert pour 'annulee' et pas pour 'livree' ? Comptez les commandes de chaque statut.
 
 <details>
 <summary>La requête</summary>
 
 ```sql
-SELECT cl.ville, SUM(c.montant_total) AS ca
-FROM boutique.client cl
-JOIN boutique.commande c
-  ON c.id_client = cl.id_client
-WHERE c.statut = 'livree'
-GROUP BY cl.ville;
+SELECT statut, count(*)
+FROM boutique.commande
+GROUP BY statut
+ORDER BY statut;
 ```
 
 </details>
@@ -2545,18 +2593,12 @@ GROUP BY cl.ville;
 <summary>Le résultat attendu</summary>
 
 ```
-   ville    |     ca      
-------------+-------------
- Marseille  | 19305709.60
- Dijon      |  6592425.53
- Strasbourg |  8048529.88
- Nantes     | 11311725.00
- Bordeaux   | 13952861.91
- Lille      | 12985773.97
- Toulouse   | 15574276.64
- Lyon       | 23045607.83
- Paris      | 47880238.57
-(9 rows)
+  statut  | count 
+----------+-------
+ annulee  |  3045
+ en_cours | 12123
+ livree   | 84832
+(3 rows)
 ```
 
 </details>
